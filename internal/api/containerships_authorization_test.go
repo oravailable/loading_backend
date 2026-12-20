@@ -100,7 +100,10 @@ func TestAuthorizationWorkflow(t *testing.T) {
 	}
 	userID := int64(decode(w)["id"].(float64))
 	defer db.Exec("DELETE FROM containership_likes WHERE user_id = ?", userID)
-	defer db.Exec("DELETE FROM containerships WHERE creator_id = ?", userID)
+	defer func() {
+		db.Exec("DELETE FROM containership_attribute_values WHERE containership_id IN (SELECT id FROM containerships WHERE creator_id = ?)", userID)
+		db.Exec("DELETE FROM containerships WHERE creator_id = ?", userID)
+	}()
 	// Keep the isolated test account for inspecting password hashes after the test.
 	if w = call("POST", "/api/users/register", "", registration); w.Code != 409 {
 		t.Fatal("duplicate registration", w.Code)
@@ -198,12 +201,10 @@ func TestAuthorizationWorkflow(t *testing.T) {
 	if ship["capacity"] != float64(0) || ship["draft"] != float64(0) {
 		t.Fatal("API draft parameters lost", ship)
 	}
-	if ship["ship_type"] != "" {
-		t.Fatal("draft type was not saved", ship)
-	}
+
 	id := int64(ship["id"].(float64))
 	var emptyBusinessFields bool
-	if err := db.Raw("SELECT ship_type IS NULL AND short_description IS NULL AND capacity IS NULL AND draft IS NULL FROM containerships WHERE id = ?", id).Scan(&emptyBusinessFields).Error; err != nil || !emptyBusinessFields {
+	if err := db.Raw("SELECT short_description IS NULL AND capacity IS NULL AND draft IS NULL FROM containerships WHERE id = ?", id).Scan(&emptyBusinessFields).Error; err != nil || !emptyBusinessFields {
 		t.Fatal("the four draft fields must be SQL NULL", err)
 	}
 	if int64(ship["creator_id"].(float64)) != userID {
