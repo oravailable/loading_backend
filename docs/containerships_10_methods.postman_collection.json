@@ -1,0 +1,437 @@
+{
+  "info": {
+    "name": "containerships — 10 методов 23.11.2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "10 HTTP-методов ЛР3. Для «Далее» заполните три поля в запросе 04. Вход и выход являются заглушками. Все методы используют создателя с ID 1."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8093"
+    },
+    {
+      "key": "containershipId",
+      "value": "1"
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    },
+    {
+      "key": "login",
+      "value": "containership_reader_1123"
+    },
+    {
+      "key": "password",
+      "value": "Choose-A-Password-2026"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Регистрация",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"{{login}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Александр\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "ЛР3 JSON: login, password, name string. ЛР4: password string; login?, name? string\nОтвет 201; data.id integer, data.login string, data.name string"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "02 Аутентификация",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/auth",
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "ЛР3: без тела. ЛР4: JSON login string, password string\nОтвет 200; ЛР3 creator_id integer, mode string. ЛР4 access_token string, token_type string, expires_in integer, expires_at string, user object"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "03 Список с фильтром",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": "{{baseUrl}}/api/containerships?minCapacity=8000&maxCapacity=20000",
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "Query minCapacity?, maxCapacity? integer, TEU\nОтвет 200; data array карточек, is_creator integer 0/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "04 Далее",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": "{{baseUrl}}/api/containerships",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "type": "text",
+              "value": "Демонстрационный контейнеровоз"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": "C:\\Users\\Есипов Александр\\Documents\\Codex\\2026-10-24\\new-chat\\work\\containership_stages\\01_preview\\minio-photos\\containership-2.jpg"
+            },
+            {
+              "key": "video",
+              "type": "file",
+              "src": "C:\\Users\\Есипов Александр\\container_loading\\resources\\media\\containerships-default.mp4"
+            }
+          ]
+        },
+        "description": "multipart/form-data: name string, image file, video file\nОтвет 201; data object карточки в статусе draft"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"containershipId\", pm.response.json().data.id);",
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "05 Черновик",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": "{{baseUrl}}/api/containerships/draft",
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "Без ID и тела. В ЛР4 JWT\nОтвет 200; data object карточки или null"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "06 Опубликовать",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": "{{baseUrl}}/api/containerships/publish",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"short_description\": \"Контейнеровоз для международных морских перевозок.\",\n  \"capacity\": 18000,\n  \"draft\": 14.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "JSON: short_description string, capacity integer, draft number, ship_type? string\nОтвет 200; data object, status published, обновлённые поля"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "07 Лента",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/containerships/feed",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "containerships",
+            "feed"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "{{containershipId}}",
+              "disabled": true
+            },
+            {
+              "key": "next",
+              "value": "true",
+              "disabled": true
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "Query id? integer, next? boolean, minCapacity?, maxCapacity? integer\nОтвет 200; data.containership object/null, is_liked integer 0/1, like_count integer, has_next boolean"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "08 Лайк",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": "{{baseUrl}}/api/containerships/{{containershipId}}/like",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"liked\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Path id integer. JSON liked integer 0/1\nОтвет 200; data.liked integer 0/1, data.like_count integer"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "09 Удаление",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/containerships/{{containershipId}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "Path id integer; своя опубликованная карточка\nОтвет 200; data.id integer, data.deleted boolean",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Карточка удалена\", () => pm.expect(pm.response.json().data.deleted).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "10 Деавторизация",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/logout",
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "Без тела. В ЛР4 JWT\nОтвет 200; ЛР3 mode string. ЛР4 data.logged_out boolean"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    }
+  ]
+}
