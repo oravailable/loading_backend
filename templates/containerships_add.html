@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Добавление · containership</title><link rel="stylesheet" href="/resources/css/containerships.css"></head><body><div class="containerships-app">
+<header><h1>Добавление</h1></header><main class="containerships-content">
+{{if .Error}}<p role="alert" class="containerships-error">{{.Error}}</p>{{end}}
+{{if .ReadOnly}}<div class="containerships-form">{{else}}<form class="containerships-form" action="{{if .Containership}}/containerships/publish{{else}}/containerships/draft{{end}}" method="post" enctype="multipart/form-data">{{end}}
+<h2>{{if and .Containership (not .ReadOnly)}}Публикация контейнеровоза{{else}}Новый контейнеровоз{{end}}</h2>
+<label>Фото контейнеровоза<img class="containerships-preview" src="{{if .Containership}}{{mediaURL .Containership.ImageURL "/resources/icons/default.svg"}}{{else}}/resources/icons/default.svg{{end}}" alt="Фото контейнеровоза">{{if or .ReadOnly (not .Containership)}}<input type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-label="Выбрать фото контейнеровоза">{{end}}</label>
+<label>Видео контейнеровоза<video class="containerships-preview" controls muted playsinline poster="/resources/icons/default.svg"><source src="{{if .Containership}}{{mediaURL .Containership.VideoURL "/resources/media/containerships-default.mp4"}}{{else}}/resources/media/containerships-default.mp4{{end}}" type="video/mp4"></video>{{if or .ReadOnly (not .Containership)}}<input type="file" name="video" accept="video/mp4,video/webm,video/quicktime" aria-label="Выбрать видео контейнеровоза">{{end}}</label>
+
+{{if and .Containership (not .ReadOnly)}}<label>Тип контейнеровоза<input name="ship_type" list="containerships-types" maxlength="80" placeholder="Выберите или укажите тип" value="{{if .Containership}}{{.Containership.ShipType}}{{end}}"><datalist id="containerships-types"><option value="Фидерный"><option value="Panamax"><option value="Post-Panamax"><option value="New Panamax"><option value="ULCV"></datalist></label><p class="containerships-draft-name">{{.Containership.Name}}</p>
+<label>Краткое описание<textarea name="short_description" maxlength="500" required>{{.Containership.ShortDescription}}</textarea></label>
+<label>Вместимость, TEU<input type="number" name="capacity" min="1" max="100000" required value="{{if .Containership.Capacity}}{{.Containership.Capacity}}{{end}}"></label>
+<label>Осадка, м<input type="number" name="draft" min="0.01" max="30" step="0.01" required value="{{if .Containership.Draft}}{{.Containership.Draft}}{{end}}"></label><button>Опубликовать</button>
+{{else}}<label>Название контейнеровоза<input name="name" maxlength="150" required value="{{if .Containership}}{{.Containership.Name}}{{end}}"></label>
+
+
+{{if .ReadOnly}}<label>Краткое описание<textarea maxlength="500">{{if .Containership}}{{.Containership.ShortDescription}}{{end}}</textarea></label><button type="button" disabled>Далее</button>{{else}}<button>Далее</button>{{end}}{{end}}
+{{if .ReadOnly}}</div>{{else}}</form>{{end}}</main>
+<nav class="containerships-nav" aria-label="Основная навигация">
+<a href="/containerships/feed" ><span aria-hidden="true">▶</span>Лента</a>
+<a href="/containerships/add" aria-current="page"><span aria-hidden="true">＋</span>Добавление</a>
+<a href="/containerships" ><span aria-hidden="true">▦</span>Каталог</a></nav></div></body></html>
