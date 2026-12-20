@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Каталог · containership</title><link rel="stylesheet" href="/resources/css/containerships.css"></head><body><div class="containerships-app">
+<header><h1>Контейнеровозы</h1></header><main class="containerships-content">
+<section class="containerships-filter"><h2>Вместимость, TEU</h2>
+<form method="get" action="/containerships">
+<div class="containerships-numbers"><label>От<input type="number" name="minCapacity" min="0" max="100000" value="{{.MinCapacity}}"></label><label>До<input type="number" name="maxCapacity" min="0" max="100000" value="{{.MaxCapacity}}"></label></div>
+<div class="containerships-filter-actions"><button>Применить</button><a href="/containerships">Сбросить</a></div></form>
+<form method="get" action="/containerships" class="containerships-range-form">
+<div class="containerships-double-slider">
+<input type="range" aria-label="Минимальная вместимость" name="minCapacity" min="0" max="100000" value="{{.MinCapacity}}">
+<input type="range" aria-label="Максимальная вместимость" name="maxCapacity" min="0" max="100000" value="{{.MaxCapacity}}">
+</div>
+<button type="submit">Диапазон ползунками</button>
+</form></section>
+<p class="containerships-count">Опубликовано: {{len .Containerships}}</p>
+<section class="containerships-grid" aria-label="Опубликованные контейнеровозы">{{range .Containerships}}<article class="containerships-card"><a href="/containerships/feed?id={{.ID}}&amp;minCapacity={{$.MinCapacity}}&amp;maxCapacity={{$.MaxCapacity}}"><img src="{{mediaURL .ImageKey "/resources/icons/default.svg"}}" alt="{{.Name}}"><div class="containerships-card-body"><h2>{{.Name}}</h2><p class="containerships-type"></p><p>{{.Capacity}} TEU · {{.Draft}} м</p><p aria-label="Количество лайков">♡ {{.LikeCount}}</p></div></a>{{if and (not $.ReadOnly) (eq .CreatorID $.CurrentUserID)}}<form action="/containerships/delete" method="post"><input type="hidden" name="id" value="{{.ID}}"><button class="containerships-delete">Удалить</button></form>{{end}}</article>{{else}}<p>Контейнеровозы не найдены. Измените диапазон вместимости.</p>{{end}}</section></main>
+
+<nav class="containerships-nav" aria-label="Основная навигация">
+<a href="/containerships/feed" ><span aria-hidden="true">▶</span>Лента</a>
+<a href="/containerships/add" ><span aria-hidden="true">＋</span>Добавление</a>
+<a href="/containerships" aria-current="page"><span aria-hidden="true">▦</span>Каталог</a></nav></div></body></html>

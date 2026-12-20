@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Добавление · containership</title><link rel="stylesheet" href="/resources/css/containerships.css"></head><body><div class="containerships-app">
+<header><h1>Добавление</h1></header><main class="containerships-content">
+{{if .Error}}<p role="alert" class="containerships-error">{{.Error}}</p>{{end}}
+<form class="containerships-form" action="{{if .Containership}}/containerships/publish{{else}}/containerships/add{{end}}" method="post" enctype="multipart/form-data">
+{{if .Containership}}
+<h2>Публикация контейнеровоза</h2>
+<p>{{.Containership.Name}}</p>
+<input type="hidden" name="draft_token" value="{{.DraftToken}}">
+<label>Краткое описание<textarea name="short_description" maxlength="500" required></textarea></label>
+<label>Вместимость, TEU<input type="number" name="capacity" min="1" max="100000" required></label>
+<label>Осадка, м<input type="number" name="draft" min="0.01" max="30" step="0.01" required></label>
+<button>Опубликовать</button>
+{{else}}
+<h2>Новый контейнеровоз</h2>
+<label>Фото контейнеровоза<img class="containerships-preview" src="/resources/icons/default.svg" alt="Фото по умолчанию"><input type="file" name="image" accept="image/*"></label>
+<label>Видео контейнеровоза<video class="containerships-preview" controls muted playsinline poster="/resources/icons/default.svg"><source src="/resources/media/containerships-default.mp4" type="video/mp4"></video><input type="file" name="video" accept="video/*"></label>
+<label>Название контейнеровоза<input name="name" maxlength="150" required></label>
+<button>Далее</button>
+{{end}}</form></main>
+<nav class="containerships-nav" aria-label="Основная навигация">
+<a href="/containerships/feed" ><span aria-hidden="true">▶</span>Лента</a>
+<a href="/containerships/add" aria-current="page"><span aria-hidden="true">＋</span>Добавление</a>
+<a href="/containerships" ><span aria-hidden="true">▦</span>Каталог</a></nav></div></body></html>
