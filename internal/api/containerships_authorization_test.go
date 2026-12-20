@@ -205,7 +205,7 @@ func TestAuthorizationWorkflow(t *testing.T) {
 	id := int64(ship["id"].(float64))
 	var emptyBusinessFields bool
 	if err := db.Raw("SELECT short_description IS NULL AND capacity IS NULL AND draft IS NULL FROM containerships WHERE id = ?", id).Scan(&emptyBusinessFields).Error; err != nil || !emptyBusinessFields {
-		t.Fatal("the four draft fields must be SQL NULL", err)
+		t.Fatal("draft business fields must be SQL NULL", err)
 	}
 	if int64(ship["creator_id"].(float64)) != userID {
 		t.Fatal("creator spoofed")
@@ -232,8 +232,18 @@ func TestAuthorizationWorkflow(t *testing.T) {
 	if w = call("PUT", "/api/containerships/publish", token, publication); w.Code != 200 {
 		t.Fatal("publish", w.Code, w.Body.String())
 	}
-	if decode(w)["ship_type"] != "Post-Panamax" {
-		t.Fatal("publication lost draft type")
+	published := decode(w)
+	attributes, ok := published["attributes"].([]any)
+	if !ok {
+		t.Fatal("missing embedded attributes", w.Body.String())
+	}
+	found := map[string]string{}
+	for _, raw := range attributes {
+		attribute := raw.(map[string]any)
+		found[attribute["name"].(string)] = attribute["value"].(string)
+	}
+	if found["Тип контейнеровоза"] != "Post-Panamax" || found["Вместимость"] != "22000" || found["Осадка"] != "14.5" {
+		t.Fatal("publication attributes mismatch", found)
 	}
 	if w = call("DELETE", fmt.Sprintf("/api/containerships/%d", id), other, nil); w.Code != 404 {
 		t.Fatal("other user deleted card", w.Code)
