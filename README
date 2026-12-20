@@ -50,7 +50,6 @@ id, status, creator_id, formed_at и пути медиа определяет с
 | name | VARCHAR(150) | название |
 | image_url | TEXT | путь к фотографии |
 | video_url | TEXT | путь к видео |
-| ship_type | VARCHAR(80) NULL | тип; необязателен для черновика |
 | short_description | VARCHAR(500) NULL | описание; заполняется при публикации |
 | capacity | BIGINT NULL | вместимость, TEU; заполняется при публикации |
 | draft | NUMERIC NULL | осадка, м; заполняется при публикации |
@@ -65,6 +64,24 @@ id, status, creator_id, formed_at и пути медиа определяет с
 | id | BIGINT PK | идентификатор отметки |
 | user_id | BIGINT FK users.id | автор отметки |
 | containership_id | BIGINT FK containerships.id | карточка. UNIQUE(user_id, containership_id) |
+
+### containership_attributes
+
+| Колонка | Тип | Назначение |
+|---|---|---|
+| id | BIGINT PK | идентификатор атрибута |
+| name | VARCHAR(100) UNIQUE | название |
+| unit | VARCHAR(30) | единица измерения |
+
+### containership_attribute_values
+
+| Колонка | Тип | Назначение |
+|---|---|---|
+| containership_id | BIGINT PK, FK | ссылка на containerships.id |
+| attribute_id | BIGINT PK, FK | ссылка на containership_attributes.id |
+| value | TEXT | значение атрибута |
+
+Первичный ключ составной. Список атрибутов возвращается в карточке. При публикации дополнительные пары передаются в поле attributes существующего PUT.
 
 ## Запуск
 
@@ -83,7 +100,7 @@ GET черновика возвращает карточку либо `data: nul
 Перед «Далее» разрешены только текстовое поле `name` и два файловых поля `image`, `video`.
 Передача `capacity`, `draft`, `ship_type`, `short_description` или системных полей на первом шаге возвращает 400.
 API требует файлы; браузерная форма может использовать медиа по умолчанию. URL файлов с клиента не принимаются.
-В PostgreSQL четыре предметных поля нового черновика равны NULL; в JSON модели пустые строки и нули означают, что значения ещё не заполнены.
+В черновике предметные поля ещё не заполнены. В JSON пустые строки и нули означают отсутствие введённых значений. Тип хранится в таблице атрибутов.
 
 Публикация принимает JSON:
 
@@ -104,6 +121,18 @@ API требует файлы; браузерная форма может исп
 
 ## Дополнительное расширение: атрибуты контейнеровозов
 
-Добавлен справочник `containership_attributes` и вертикальная таблица `containership_attribute_values` для связи атрибутов с контейнеровозами. Новые данные видны на странице подробной информации по ссылке «Подробнее»; шаги черновика и публикации остаются прежними. Метод чтения: `GET /api/containerships/{id}/attributes`.
+Добавлен справочник `containership_attributes` и вертикальная таблица `containership_attribute_values` для связи атрибутов с контейнеровозами. Новые данные видны на странице подробной информации по ссылке «Подробнее»; шаги черновика и публикации остаются прежними. Атрибуты возвращаются в поле `attributes` существующих методов списка, ленты и черновика. Отдельный метод не добавлен.
 
 ER-схема, пример JSON и порядок демонстрации: [docs/containerships_attributes.md](docs/containerships_attributes.md).
+
+
+## Ветки лабораторных работ
+
+| Работа | Ветка | Содержание |
+|---|---|---|
+| ЛР1 | [containerships-lr1](https://github.com/oravailable/loading_backend/tree/containerships-lr1) | HTML, Go, фильтр вместимости и поэтапное добавление |
+| ЛР2 | [containerships-lr2](https://github.com/oravailable/loading_backend/tree/containerships-lr2) | PostgreSQL, GORM, ER |
+| ЛР3 | [containerships-lr3](https://github.com/oravailable/loading_backend/tree/containerships-lr3) | REST, MinIO, коллекция Postman |
+| ЛР4 | [containerships-lr4](https://github.com/oravailable/loading_backend/tree/containerships-lr4) | JWT, Redis blacklist, Swagger и атрибуты |
+
+[Фронтенд ЛР5–7](https://github.com/oravailable/loading_frontend) хранится в отдельном репозитории. Порядок показа приведён в [документации](docs/Демонстрация.md).
