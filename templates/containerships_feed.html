@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лента · containership</title><link rel="stylesheet" href="/resources/css/containerships.css"></head><body><div class="containerships-app">
+<main class="containerships-feed">
+{{if .Containership}}<video class="containerships-background" autoplay muted loop playsinline poster="{{mediaURL .Containership.ImageURL "/resources/icons/default.svg"}}"><source src="{{mediaURL .Containership.VideoURL "/resources/media/containerships-default.mp4"}}" type="video/mp4"></video>
+<div class="containerships-shade"></div>
+<aside class="containerships-actions" aria-label="Характеристики контейнеровоза">
+<span class="containerships-icon" aria-label="Количество лайков"><span aria-hidden="true">♡</span><small>{{.LikeCount}}</small></span>
+{{if .HasNext}}<a class="containerships-icon" aria-label="Следующий контейнеровоз" href="/containerships/feed?id={{.Containership.ID}}&amp;next=true&amp;minCapacity={{.MinCapacity}}&amp;maxCapacity={{.MaxCapacity}}"><span aria-hidden="true">→</span></a>{{end}}
+<div class="containerships-parameter"><small>Вместимость</small><strong>{{.Containership.Capacity}}</strong><small>TEU</small></div>
+<div class="containerships-parameter"><small>Осадка</small><strong>{{.Containership.Draft}} м</strong></div></aside>
+<section class="containerships-caption"><p class="containerships-type">{{.Containership.TypeLabel}}</p><h1>{{.Containership.Name}}</h1><details class="containerships-description"><summary><span>{{.Containership.ShortDescription}}</span><b class="containerships-more">Ещё</b><b class="containerships-less">Свернуть</b></summary></details></section>
+{{else}}<div class="containerships-empty"><h1>В ленте пока нет контейнеровозов</h1><a href="/containerships/add">Добавить контейнеровоз</a></div>{{end}}</main>
+<nav class="containerships-nav" aria-label="Основная навигация">
+<a href="/containerships/feed" aria-current="page"><span aria-hidden="true">▶</span>Лента</a>
+<a href="/containerships/add" ><span aria-hidden="true">＋</span>Добавление</a>
+<a href="/containerships" ><span aria-hidden="true">▦</span>Каталог</a></nav></div></body></html>
